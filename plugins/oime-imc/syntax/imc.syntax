@@ -1,0 +1,44 @@
+language imc
+name Imc
+extensions imc
+comment line "#"
+indent-after "{["
+indent-unit "    "
+name-chars "_$"
+surround "{[\"'"
+editor single-quotes
+
+mode code
+  /^[ \t]*---+[ \t]*$/   separator switch dictionary
+  /[ \t]+/   skip
+  /#.*/   comment
+  /[A-Za-z_$][A-Za-z0-9_$]*/   property ahead /[ \t]*=/
+  /"/   string push quoted
+  /'/   string push raw
+  /true|false/   builtin
+  /[+-]?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?/   number
+  # 最长匹配使 80ms 等非法裸值整体着色；等长时优先匹配前面的键、布尔值和数字。
+  /[^ \t{}\[\],=#"']+/   warning
+  /[=,]/   separator
+
+mode quoted kind string eol-pop
+  # Unicode scalar values exclude surrogates and end at U+10FFFF.
+  /\\(?:u|U0000)[dD][89a-fA-F][0-9a-fA-F]{2}/   warning
+  /\\(?:["\\btnfr]|u[0-9a-fA-F]{4}|U00(?:0[0-9a-fA-F]|10)[0-9a-fA-F]{4})/   escape
+  /\\(?:u[0-9a-fA-F]{0,4}|U[0-9a-fA-F]{0,8}|.)?/   warning
+  /"/   string pop
+  /[\x00-\x08\x0a-\x1f\x7f]/   warning
+  /[^"\\\x00-\x08\x0a-\x1f\x7f]+/   string
+
+mode raw kind string eol-pop
+  /'/   string pop
+  /[\x00-\x08\x0a-\x1f\x7f]/   warning
+  /[^'\x00-\x08\x0a-\x1f\x7f]+/   string
+
+# OIME dictionaries store tab-separated records after a standalone separator.
+mode dictionary
+  /^#.*/   comment
+  /^[^\t#]+/   property
+  /\t/   skip
+  /[0-9]+/   number
+  /[^\t]+/   string

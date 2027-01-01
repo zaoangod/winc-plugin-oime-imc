@@ -1,0 +1,32 @@
+{
+  "Imc string": {
+    "prefix": "str",
+    "body": "${1:name} = \"${2:value}\"$0",
+    "description": "双引号字符串"
+  },
+  "Imc raw string": {
+    "prefix": "raw",
+    "body": "${1:path} = '${2:value}'$0",
+    "description": "保留反斜杠的原始字符串"
+  },
+  "Imc boolean": {
+    "prefix": "bool",
+    "body": "${1:enabled} = ${2:true}$0",
+    "description": "布尔值"
+  },
+  "Imc object": {
+    "prefix": "obj",
+    "body": ["${1:server} = {", "    ${2:port} = ${3:8080},", "}$0"],
+    "description": "嵌套对象"
+  },
+  "Imc array": {
+    "prefix": "arr",
+    "body": "${1:ports} = [${2:80}, ${3:443}]$0",
+    "description": "同类型数组"
+  },
+  "Imc object array": {
+    "prefix": "objs",
+    "body": ["${1:tables} = [", "    { name = \"${2:base}\", enabled = true },", "    { name = \"${3:extra}\", enabled = false },", "]$0"],
+    "description": "对象数组"
+  }
+}

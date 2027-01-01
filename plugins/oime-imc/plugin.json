@@ -1,0 +1,365 @@
+{
+  "$schema": "https://winc.si/schema/plugin.schema.json",
+  "manifestVersion": 1,
+  "type": "code",
+  "id": "oime.imc",
+  "name": "Oime Imc",
+  "description": "%description%",
+  "version": "0.0.1",
+  "winc": ">=0.4.0",
+  "license": "MIT",
+  "categories": [
+    "languages",
+    "snippets",
+    "formatters"
+  ],
+  "platforms": [
+    "macos",
+    "linux"
+  ],
+  "permissions": [
+    {
+      "kind": "file",
+      "scope": "workspace"
+    },
+    {
+      "kind": "process",
+      "command": "${plugin:dir}/.winc-bin/winc-imc",
+      "args": []
+    }
+  ],
+  "main": {
+    "command": "${plugin:dir}/.winc-bin/winc-imc",
+    "files": [
+      "examples/demo.imc",
+      "examples/demo.dict.imc"
+    ],
+    "documents": [
+      "imc"
+    ],
+    "completion": {
+      "languages": [
+        "imc"
+      ],
+      "triggerCharacters": [
+        "=",
+        "["
+      ]
+    },
+    "formatting": {
+      "languages": [
+        "imc"
+      ]
+    },
+    "binaries": {
+      "macos-arm64": {
+        "url": "https://github.com/zaoangod/winc-plugin-oime-imc/releases/download/v0.0.1/winc-imc-macos-arm64-5d2c3cb54983.zip",
+        "sha256": "5d2c3cb54983b9d7a420fd8395dcfcc9c66b18c7c4778487d122179593d7b0fa",
+        "size": 244478
+      },
+      "macos-x64": {
+        "url": "https://github.com/zaoangod/winc-plugin-oime-imc/releases/download/v0.0.1/winc-imc-macos-x64-e427b9931925.zip",
+        "sha256": "e427b99319253c35a14cdb13fdab2d798d9a03d8e77ba2ae0f6a945bd4cb1aaa",
+        "size": 264010
+      },
+      "linux-arm64": {
+        "url": "https://github.com/zaoangod/winc-plugin-oime-imc/releases/download/v0.0.1/winc-imc-linux-arm64-9d219af1b1d0.zip",
+        "sha256": "9d219af1b1d07dd99e0d502caac74ba9fd1e322aaea30aa64b7a0910277e8416",
+        "size": 251669
+      },
+      "linux-x64": {
+        "url": "https://github.com/zaoangod/winc-plugin-oime-imc/releases/download/v0.0.1/winc-imc-linux-x64-7350f98115b3.zip",
+        "sha256": "7350f98115b3f8e7f2f75a76aea5e4515cfe91129724582fa709775f6b707d7d",
+        "size": 269658
+      }
+    }
+  },
+  "contributes": {
+    "settings": [
+      {
+        "key": "indentStyle",
+        "title": "%format.indentStyle%",
+        "description": "%format.indentStyle.description%",
+        "type": "choice",
+        "default": "editor",
+        "options": [
+          "editor",
+          "spaces",
+          "tabs"
+        ],
+        "optionLabels": [
+          "%format.indentStyle.editor%",
+          "%format.indentStyle.spaces%",
+          "%format.indentStyle.tabs%"
+        ]
+      },
+      {
+        "key": "indentSize",
+        "title": "%format.indentSize%",
+        "description": "%format.indentSize.description%",
+        "type": "number",
+        "default": 0,
+        "min": 0,
+        "max": 16,
+        "integer": true
+      },
+      {
+        "key": "spaceAroundEquals",
+        "title": "%format.spaceAroundEquals%",
+        "description": "%format.spaceAroundEquals.description%",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "spaceInsideObjects",
+        "title": "%format.spaceInsideObjects%",
+        "description": "%format.spaceInsideObjects.description%",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "spaceInsideArrays",
+        "title": "%format.spaceInsideArrays%",
+        "description": "%format.spaceInsideArrays.description%",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "spaceBeforeComma",
+        "title": "%format.spaceBeforeComma%",
+        "description": "%format.spaceBeforeComma.description%",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "spaceAfterComma",
+        "title": "%format.spaceAfterComma%",
+        "description": "%format.spaceAfterComma.description%",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "spaceInsideEmptyObjects",
+        "title": "%format.spaceInsideEmptyObjects%",
+        "description": "%format.spaceInsideEmptyObjects.description%",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "spaceInsideEmptyArrays",
+        "title": "%format.spaceInsideEmptyArrays%",
+        "description": "%format.spaceInsideEmptyArrays.description%",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "spaceBeforeComment",
+        "title": "%format.spaceBeforeComment%",
+        "description": "%format.spaceBeforeComment.description%",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "spaceAfterCommentMarker",
+        "title": "%format.spaceAfterCommentMarker%",
+        "description": "%format.spaceAfterCommentMarker.description%",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "alignEquals",
+        "title": "%format.alignEquals%",
+        "description": "%format.alignEquals.description%",
+        "type": "choice",
+        "default": "switches",
+        "options": [
+          "switches",
+          "none",
+          "topLevel",
+          "objects",
+          "all"
+        ],
+        "optionLabels": [
+          "%format.alignEquals.switches%",
+          "%format.alignEquals.none%",
+          "%format.alignEquals.topLevel%",
+          "%format.alignEquals.objects%",
+          "%format.alignEquals.all%"
+        ]
+      },
+      {
+        "key": "alignTopLevelEquals",
+        "title": "%format.alignTopLevelEquals%",
+        "description": "%format.alignTopLevelEquals.description%",
+        "type": "boolean",
+        "default": false,
+        "when": {
+          "settings": {
+            "alignEquals": "switches"
+          }
+        }
+      },
+      {
+        "key": "alignObjectEquals",
+        "title": "%format.alignObjectEquals%",
+        "description": "%format.alignObjectEquals.description%",
+        "type": "boolean",
+        "default": true,
+        "when": {
+          "settings": {
+            "alignEquals": "switches"
+          }
+        }
+      },
+      {
+        "key": "alignArrayObjectFields",
+        "title": "%format.alignArrayObjectFields%",
+        "description": "%format.alignArrayObjectFields.description%",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "alignAcrossComments",
+        "title": "%format.alignAcrossComments%",
+        "description": "%format.alignAcrossComments.description%",
+        "type": "boolean",
+        "default": true,
+        "when": {
+          "settings": {
+            "alignArrayObjectFields": true
+          }
+        }
+      },
+      {
+        "key": "preserveTrailingCommas",
+        "title": "%format.preserveTrailingCommas%",
+        "description": "%format.preserveTrailingCommas.description%",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "addArrayTrailingComma",
+        "title": "%format.addArrayTrailingComma%",
+        "description": "%format.addArrayTrailingComma.description%",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "addObjectTrailingComma",
+        "title": "%format.addObjectTrailingComma%",
+        "description": "%format.addObjectTrailingComma.description%",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "wrapObjects",
+        "title": "%format.wrapObjects%",
+        "description": "%format.wrapObjects.description%",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "wrapArrays",
+        "title": "%format.wrapArrays%",
+        "description": "%format.wrapArrays.description%",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "alignComments",
+        "title": "%format.alignComments%",
+        "description": "%format.alignComments.description%",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "maxBlankLines",
+        "title": "%format.maxBlankLines%",
+        "description": "%format.maxBlankLines.description%",
+        "type": "number",
+        "default": -1,
+        "min": -1,
+        "max": 100,
+        "integer": true
+      },
+      {
+        "key": "arrayTrailingComma",
+        "title": "%format.arrayTrailingComma%",
+        "description": "%format.arrayTrailingComma.description%",
+        "type": "choice",
+        "default": "always",
+        "options": [
+          "preserve",
+          "always",
+          "multiline",
+          "never"
+        ],
+        "optionLabels": [
+          "%format.trailingComma.preserve%",
+          "%format.trailingComma.always%",
+          "%format.trailingComma.multiline%",
+          "%format.trailingComma.never%"
+        ],
+        "when": {
+          "settings": {
+            "preserveTrailingCommas": false,
+            "addArrayTrailingComma": true
+          }
+        }
+      },
+      {
+        "key": "objectTrailingComma",
+        "title": "%format.objectTrailingComma%",
+        "description": "%format.objectTrailingComma.description%",
+        "type": "choice",
+        "default": "always",
+        "options": [
+          "preserve",
+          "always",
+          "multiline",
+          "never"
+        ],
+        "optionLabels": [
+          "%format.trailingComma.preserve%",
+          "%format.trailingComma.always%",
+          "%format.trailingComma.multiline%",
+          "%format.trailingComma.never%"
+        ],
+        "when": {
+          "settings": {
+            "preserveTrailingCommas": false,
+            "addObjectTrailingComma": true
+          }
+        }
+      }
+    ],
+    "languages": [
+      {
+        "id": "imc",
+        "name": "Imc",
+        "extensions": [
+          "imc"
+        ],
+        "grammar": "syntax/imc.syntax",
+        "editor": {
+          "tabWidth": 4,
+          "insertSpaces": true
+        }
+      }
+    ],
+    "fileIcons": [
+      {
+        "extensions": [
+          "imc"
+        ],
+        "icon": "icons/imc.svg"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "imc",
+        "path": "snippets/imc.json"
+      }
+    ]
+  }
+}
