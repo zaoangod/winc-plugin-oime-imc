@@ -11,12 +11,11 @@ fn anchors(input: &str, left: usize, skip: usize) -> impl Iterator<Item = Token<
     tokens_from(input, skip)
         .filter(|t| t.text != ",")
         .flat_map(|mut token| {
-            // # 和正文（即使为空）分别作为锚点，只调整中间的空白，无需回传整段注释。
-            let body = token.text.strip_prefix('#').map(|text| {
-                let text = text.trim_start();
+            // 整段标记和正文（即使为空）分别作为锚点，只调整中间的空白。
+            let body = token.line_comment().map(|(marker, text)| {
                 let end = token.end;
-                token.text = "#";
-                token.end = token.start + 1;
+                token.text = marker;
+                token.end = token.start + marker.len();
                 Token {
                     text,
                     start: end - text.len(),
@@ -150,12 +149,12 @@ pub fn verify(
     Ok(())
 }
 
-fn spellings(input: &str, comment_space: bool) -> impl Iterator<Item = (bool, &str)> {
+fn spellings(input: &str, comment_space: bool) -> impl Iterator<Item = (&str, &str)> {
     tokens(input).filter(|t| t.text != ",").map(move |t| {
-        if comment_space && let Some(body) = t.text.strip_prefix('#') {
-            (true, body.trim_start())
+        if comment_space && let Some(comment) = t.line_comment() {
+            comment
         } else {
-            (false, t.text)
+            ("", t.text)
         }
     })
 }

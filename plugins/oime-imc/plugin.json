@@ -5,7 +5,7 @@
   "id": "oime.imc",
   "name": "Oime Imc",
   "description": "%description%",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "winc": ">=0.4.0",
   "license": "MIT",
   "categories": [
@@ -50,28 +50,6 @@
       "languages": [
         "imc"
       ]
-    },
-    "binaries": {
-      "macos-arm64": {
-        "url": "https://github.com/zaoangod/winc-plugin-oime-imc/releases/download/v0.0.2/winc-imc-macos-arm64-5aad06d3b79e.zip",
-        "sha256": "5aad06d3b79e2d5d614eb4818e6e074025b2f50e24cd5eaf8365a6f183fc4278",
-        "size": 251008
-      },
-      "macos-x64": {
-        "url": "https://github.com/zaoangod/winc-plugin-oime-imc/releases/download/v0.0.2/winc-imc-macos-x64-edf17c5a926d.zip",
-        "sha256": "edf17c5a926d2f11023cd128f9da3cbfe5685081ef41d5e8e20123ee3819a6a2",
-        "size": 269303
-      },
-      "linux-arm64": {
-        "url": "https://github.com/zaoangod/winc-plugin-oime-imc/releases/download/v0.0.2/winc-imc-linux-arm64-07ed82ffcd51.zip",
-        "sha256": "07ed82ffcd51e332086bf0a054849e52386392124d26db56792b4d7e5e71afc6",
-        "size": 257943
-      },
-      "linux-x64": {
-        "url": "https://github.com/zaoangod/winc-plugin-oime-imc/releases/download/v0.0.2/winc-imc-linux-x64-8a5079d75377.zip",
-        "sha256": "8a5079d753777e6e5cabb7bb773134fb85c0bd10b12de26b619ac3b28395209c",
-        "size": 275014
-      }
     }
   },
   "contributes": {

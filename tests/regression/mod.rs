@@ -180,12 +180,12 @@ fn sparse_changes_over_one_mib() {
 fn large_comment_spacing() {
     let body = "中文 #,  ".repeat(100_000);
     assert!(body.len() > MAX_REPLY);
-    let source = format!("key = '#原文' #\t 注释  内容\n#{body}\n#   \n#,");
+    let source = format!("key = '#原文' #\t 注释  内容\n###{body}\n########\n#   \n#,");
     let params = obj! {"options":options()};
     let settings = obj! {"spaceAfterCommentMarker":Json::Bool(true)};
     let edits = format::format(&source, false, &params, &settings).unwrap();
     assert!(Json::Array(edits.clone()).encode().len() < 512);
-    let expected = format!("key = '#原文' # 注释  内容\n# {body}\n#\n# ,");
+    let expected = format!("key = '#原文' # 注释  内容\n### {body}\n########\n#\n# ,");
     assert_eq!(apply(&source, &edits), expected);
     assert!(
         format::format(&expected, false, &params, &settings)

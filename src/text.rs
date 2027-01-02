@@ -127,7 +127,14 @@ pub struct Token<'a> {
     pub end: usize,
 }
 
-impl Token<'_> {
+impl<'a> Token<'a> {
+    // 只把开头连续的 # 视为标记，正文中的 # 和空白保持原样。
+    pub fn line_comment(&self) -> Option<(&'a str, &'a str)> {
+        let rest = self.text.strip_prefix('#')?.trim_start_matches('#');
+        let marker = &self.text[..self.text.len() - rest.len()];
+        Some((marker, rest.trim_start()))
+    }
+
     pub fn is_comment(&self) -> bool {
         self.text.starts_with('#') || self.text.starts_with("/*")
     }

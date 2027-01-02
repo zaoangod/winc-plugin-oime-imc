@@ -24,7 +24,7 @@
   "format.spaceBeforeComment": "Space before trailing comments",
   "format.spaceBeforeComment.description": "Add a space between code and a trailing #. Aligning comments may add more spaces.",
   "format.spaceAfterCommentMarker": "One space after #",
-  "format.spaceAfterCommentMarker.description": "Use exactly one space between # and the comment text, as in # Example. Keep the original spacing when off.",
+  "format.spaceAfterCommentMarker.description": "Use one space after the leading # characters, as in ## Heading. Leave lines of only # characters unchanged. Keep the original spacing when off.",
   "format.alignEquals": "Equals alignment mode",
   "format.alignEquals.description": "Select “Use individual switches” to control top-level and object alignment separately.",
   "format.alignEquals.none": "Off",

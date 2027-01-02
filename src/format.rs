@@ -58,10 +58,9 @@ fn format_line(
         if style.space_after_comment_marker
             && t.start >= begin
             && t.end <= end
-            && let Some(body) = t.text.strip_prefix('#')
+            && let Some((marker, body)) = t.line_comment()
         {
-            out.push('#');
-            let body = body.trim_start();
+            out.push_str(marker);
             if !body.is_empty() {
                 out.push(' ');
                 out.push_str(body);

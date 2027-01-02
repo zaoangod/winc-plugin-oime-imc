@@ -10,7 +10,7 @@ checksum = "c1d74610cedd9da4ea30b2bb8f94e94a0196712ab54a606c83f8e5a7eb0bf086"
 
 [[package]]
 name = "winc-imc"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "oime-imc",
 ]
