@@ -97,7 +97,7 @@ impl Document {
                 return Ok(obj! {"items":vec![]});
             }
             let view = text::view(config, header);
-            let items = text::complete(&view.split('\n').collect::<Vec<_>>(), &p["position"])?;
+            let items = text::complete(&view, &p["position"])?;
             return Ok(obj! {"items":items});
         }
         if let Some(issue) = &self.issue {

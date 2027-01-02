@@ -2,6 +2,7 @@ language imc
 name Imc
 extensions imc
 comment line "#"
+comment block "/*" "*/"
 indent-after "{["
 indent-unit "    "
 name-chars "_$"
@@ -12,14 +13,20 @@ mode code
   /^[ \t]*---+[ \t]*$/   separator switch dictionary
   /[ \t]+/   skip
   /#.*/   comment
+  /\/\*/   comment push block-comment
   /[A-Za-z_$][A-Za-z0-9_$]*/   property ahead /[ \t]*=/
   /"/   string push quoted
   /'/   string push raw
   /true|false/   builtin
   /[+-]?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?/   number
   # 最长匹配使 80ms 等非法裸值整体着色；等长时优先匹配前面的键、布尔值和数字。
-  /[^ \t{}\[\],=#"']+/   warning
+  /[^ \t{}\[\],=#"'\/]+/   warning
+  /\//   warning
   /[=,]/   separator
+
+mode block-comment kind comment
+  /\*\//   comment pop
+  /[^*]+/   comment
 
 mode quoted kind string eol-pop
   # Unicode scalar values exclude surrogates and end at U+10FFFF.

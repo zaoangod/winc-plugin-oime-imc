@@ -127,10 +127,26 @@ pub struct Token<'a> {
     pub end: usize,
 }
 
+impl Token<'_> {
+    pub fn is_comment(&self) -> bool {
+        self.text.starts_with('#') || self.text.starts_with("/*")
+    }
+
+    pub fn open_block(&self) -> bool {
+        self.text
+            .strip_prefix("/*")
+            .is_some_and(|body| !body.ends_with("*/"))
+    }
+}
+
 // 仅用于定位原文中的词、注释和空白。语法有效性由 oime-imc 判断。
 pub fn tokens(input: &str) -> impl Iterator<Item = Token<'_>> {
+    tokens_from(input, 0)
+}
+
+// 选区首行可能从块注释内部开始，跳过上一行延续下来的注释正文。
+pub fn tokens_from(input: &str, mut i: usize) -> impl Iterator<Item = Token<'_>> {
     let b = input.as_bytes();
-    let mut i = 0;
     std::iter::from_fn(move || {
         while matches!(b.get(i), Some(b' ' | b'\t' | b'\n')) {
             i += 1
@@ -139,26 +155,33 @@ pub fn tokens(input: &str) -> impl Iterator<Item = Token<'_>> {
         let first = *b.get(i)?;
         i += 1;
         match first {
+            b'/' if b.get(i) == Some(&b'*') => {
+                i += 1;
+                i = input[i..].find("*/").map_or(b.len(), |n| i + n + 2);
+            }
             b'#' => {
                 while i < b.len() && b[i] != b'\n' {
                     i += 1
                 }
             }
             b'\'' | b'"' => {
-                while i < b.len() {
+                while i < b.len() && b[i] != b'\n' {
                     let c = b[i];
                     i += 1;
                     if c == first {
                         break;
                     }
-                    if first == b'"' && c == b'\\' && i < b.len() {
+                    if first == b'"' && c == b'\\' && i < b.len() && b[i] != b'\n' {
                         i += 1
                     }
                 }
             }
             b'{' | b'}' | b'[' | b']' | b',' | b'=' => {}
             _ => {
-                while i < b.len() && !b" \t\n{}[],=#\"'".contains(&b[i]) {
+                while i < b.len()
+                    && !b[i..].starts_with(b"/*")
+                    && !b" \t\n{}[],=#\"'".contains(&b[i])
+                {
                     i += 1
                 }
             }
@@ -178,72 +201,87 @@ pub fn key(s: &str) -> bool {
     !s.is_empty() && !s.as_bytes()[0].is_ascii_digit() && s.bytes().all(key_char)
 }
 
-pub fn complete(lines: &[&str], pos: &Json) -> Result<Vec<Json>, &'static str> {
-    if pos["line"].number() > Some(lines.len()) {
+pub fn complete(input: &str, pos: &Json) -> Result<Vec<Json>, &'static str> {
+    let (row, col) = position(pos)?;
+    let Some((base, line)) = physical_lines(input).nth(row) else {
         return Ok(vec![]);
-    }
-    let (row, byte) = offset(lines, pos)?;
-    let (left, right) = lines[row].split_at(byte);
-    let mut prior = (0..=row).rev().flat_map(|i| {
-        tokens(if i == row { left } else { lines[i] })
-            .filter(|t| i == row || !t.text.starts_with('#'))
-            .map(|t| (i, t.text))
-            .collect::<Vec<_>>()
-            .into_iter()
-            .rev()
-    });
-    let mut last = prior.next();
-    let mut prefix = "";
-    if let Some((i, s @ ("t" | "tr" | "tru" | "f" | "fa" | "fal" | "fals"))) = last
-        && i == row
-    {
-        if !left.ends_with(s) {
+    };
+    let byte = byte_column(line, col)?;
+    let right = &line[byte..];
+    // 向前扫描以识别跨行块注释。只需保留光标前最近的四个非注释标记。
+    let cursor = base + byte;
+    let mut prior = [None; 4];
+    for t in tokens(&input[..cursor]) {
+        if t.open_block() || (t.text.starts_with('#') && t.end == cursor) {
             return Ok(vec![]);
         }
-        prefix = s;
+        if !t.is_comment() {
+            prior.rotate_right(1);
+            prior[0] = Some(t);
+        }
+    }
+    let mut prior = prior.into_iter().flatten();
+    let mut last = prior.next();
+    let mut prefix = "";
+    if let Some(t) = last
+        && t.start >= base
+        && matches!(t.text, "t" | "tr" | "tru" | "f" | "fa" | "fal" | "fals")
+    {
+        if t.end != cursor {
+            return Ok(vec![]);
+        }
+        prefix = t.text;
         last = prior.next();
     }
     let in_array = match last {
-        Some((i, "=")) if i == row => {
-            if !matches!(prior.next(), Some((j, k)) if j == row && key(k))
-                || matches!(prior.next(), Some((j, s)) if j == row && !matches!(s, "{" | ","))
+        Some(equal) if equal.text == "=" && equal.start >= base => {
+            let Some(name) = prior.next() else {
+                return Ok(vec![]);
+            };
+            // 键、等号和值之间只能有行内空白。
+            if name.start < base
+                || !key(name.text)
+                || !input[name.end..equal.start]
+                    .trim_matches([' ', '\t'])
+                    .is_empty()
+                || !input[equal.end..cursor - prefix.len()]
+                    .trim_matches([' ', '\t'])
+                    .is_empty()
+                || prior
+                    .next()
+                    .is_some_and(|t| t.start >= base && !matches!(t.text, "{" | ","))
             {
                 return Ok(vec![]);
             }
             false
         }
-        Some((_, ",")) => {
-            if !matches!(prior.next(), Some((_, "true" | "false")))
-                || !matches!(prior.next(), Some((_, "[" | ",")))
+        Some(t) if t.text == "," => {
+            if !matches!(prior.next().map(|t| t.text), Some("true" | "false"))
+                || !matches!(prior.next().map(|t| t.text), Some("[" | ","))
             {
                 return Ok(vec![]);
             }
             true
         }
-        Some((_, "[")) => true,
+        Some(t) if t.text == "[" => true,
         _ => return Ok(vec![]),
     };
     let remaining = &right[..right.bytes().take_while(|&b| key_char(b)).count()];
-    let tail = &right[remaining.len()..];
+    let tail = &input[cursor + remaining.len()..];
     if in_array {
         // 注释和换行可出现在逗号两侧。避免在已有元素前插值，或给非布尔数组补布尔值。
-        let mut next = std::iter::once(tail)
-            .chain(lines[row + 1..].iter().copied())
-            .flat_map(tokens)
-            .map(|t| t.text)
-            .filter(|s| !s.starts_with('#'));
+        let mut next = tokens(tail).filter(|t| !t.is_comment()).map(|t| t.text);
         match next.next() {
             None | Some("]") => {}
             Some(",") if matches!(next.next(), None | Some("true" | "false" | "]")) => {}
             _ => return Ok(vec![]),
         }
     } else if tokens(tail)
-        .next()
-        .is_some_and(|t| !t.text.starts_with('#') && !matches!(t.text, "," | "}"))
+        .find(|t| !t.is_comment())
+        .is_some_and(|t| !tail[..t.start].contains('\n') && !matches!(t.text, "," | "}"))
     {
         return Ok(vec![]);
     }
-    let col = left.chars().count();
     let range = obj! {"start":point(row,col-prefix.len()),"end":point(row,col+remaining.len())};
     let query = format!("{prefix}{remaining}");
     Ok(["true", "false"]

@@ -1,4 +1,10 @@
 [
+  {"name": "inside_block", "text": "/*\na=tr\n*/", "position": {"line": 2, "column": 5}, "expected": []},
+  {"name": "unfinished_block", "text": "a=[/*/", "position": {"line": 1, "column": 7}, "expected": []},
+  {"name": "block_between_key_and_equal", "text": "a/**/=tr", "position": {"line": 1, "column": 9}, "expected": []},
+  {"name": "block_between_equal_and_value", "text": "a=/**/tr", "position": {"line": 1, "column": 9}, "expected": []},
+  {"name": "after_block_in_array", "text": "a=[true/* # ] */,\n/*x*/f/*,*/]", "position": {"line": 2, "column": 7}, "expected": [{"label": "false", "kind": 12, "range": {"start": {"line": 2, "column": 6}, "end": {"line": 2, "column": 7}}}]},
+  {"name": "block_before_numeric_element", "text": "a=[tr,/* ]\n*/ 1]", "position": {"line": 1, "column": 6}, "expected": []},
   {"name": "existing_number_after_space", "text": "a = 123", "position": {"line": 1, "column": 4}, "expected": []},
   {"name": "existing_array_item", "text": "a = [ # first\n  1, 2 ]", "position": {"line": 1, "column": 6}, "expected": []},
   {"name": "existing_raw_string", "text": "a = [ 'true' ]", "position": {"line": 1, "column": 6}, "expected": []},

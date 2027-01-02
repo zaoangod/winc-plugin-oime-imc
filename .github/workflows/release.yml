@@ -11,26 +11,7 @@ permissions:
   contents: read
 
 jobs:
-  # Gitee sometimes requires authentication on the hosted Linux runners.
-  parser:
-    runs-on: macos-15
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Archive the pinned parser for all four runners
-        run: |
-          git clone --no-checkout https://gitee.com/oime/oime-imc.git parser
-          git -C parser archive --format=tar "$(cat scripts/oime-imc.rev)" > parser.tar
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: parser-source
-          path: parser.tar
-          if-no-files-found: error
-
   build:
-    needs: parser
     strategy:
       fail-fast: false
       matrix:
@@ -48,26 +29,17 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: winc-plugin/imc
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: parser-source
-      - name: Extract the pinned parser at the local Cargo path
-        run: |
-          mkdir -p rust/oime-imc
-          tar -xf parser.tar -C rust/oime-imc
       - name: Install Rust
         run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt,clippy --no-self-update
       - name: Build, test and run both packages
-        working-directory: winc-plugin/imc
         env:
           RUSTUP_TOOLCHAIN: 1.100.1
         run: make native offline
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: packages-${{ matrix.platform }}
-          path: winc-plugin/imc/dist/*-${{ matrix.platform }}.zip
+          path: dist/*-${{ matrix.platform }}.zip
           if-no-files-found: error
           compression-level: 0
 

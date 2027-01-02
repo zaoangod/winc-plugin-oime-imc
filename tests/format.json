@@ -1,4 +1,8 @@
 [
+  {"name": "block_comment_after_value", "text": "a=[1/*,]*/,2/* # */]\nb={/**/}\nc='/*'# */", "settings": {"spaceAfterCommentMarker": true}, "params": {}, "expected": "a = [ 1 /*,]*/, 2, /* # */ ]\nb = { /**/ }\nc = '/*' # */"},
+  {"name": "preserve_block_contents", "text": "a=[1/*中  \n  #假注释\n\n  ] = { , */,\n]", "settings": {"maxBlankLines": 0, "spaceAfterCommentMarker": true}, "params": {}, "expected": "a = [ 1, /*中  \n  #假注释\n\n  ] = { , */\n]"},
+  {"name": "selection_in_block", "text": "/*\n x=1\n  #y\n*/a=[1,2]", "settings": {"spaceAfterCommentMarker": true}, "params": {"range": {"start": {"line": 2, "column": 2}, "end": {"line": 4, "column": 10}}}, "expected": "/*\n x=1\n  #y\n*/ a = [ 1, 2, ]"},
+  {"name": "block_and_line_comments", "text": "/* # /* */a=\"/*\"#/*\nb=1/**//**/", "settings": {}, "params": {}, "expected": "/* # /* */ a = \"/*\" #/*\nb = 1 /**/ /**/"},
   {"name": "comment_gap_off", "text": "#测试注释\n#    测试注释", "settings": {}, "params": {}, "expected": "#测试注释\n#    测试注释"},
   {"name": "comment_gap_on", "text": "#测试注释\n#    测试注释\n#\ntext = '#原文' #\t 行尾  注释", "settings": {"spaceAfterCommentMarker": true}, "params": {}, "expected": "# 测试注释\n# 测试注释\n#\ntext = '#原文' # 行尾  注释"},
   {"name": "comment_gap_range", "text": "#   甲\n#乙\n#   丙", "settings": {"spaceAfterCommentMarker": true}, "params": {"range": {"start": {"line": 1, "column": 2}, "end": {"line": 3, "column": 4}}}, "expected": "#   甲\n# 乙\n#   丙"},

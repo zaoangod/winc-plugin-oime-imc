@@ -1,13 +1,13 @@
 [package]
 name = "winc-imc"
-version = "0.0.1"
+version = "0.0.2"
 edition = "2024"
 rust-version = "1.100.1"
 publish = false
 license = "MIT"
 
 [dependencies]
-oime-imc = { path = "../../rust/oime-imc" }
+oime-imc = "0.0.1-alpha.0"
 
 [profile.release]
 strip = true

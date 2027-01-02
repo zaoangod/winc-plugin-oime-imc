@@ -3,16 +3,36 @@ use crate::{
     align::{self, Line},
     edits, layout,
     style::Style,
-    text::{offset, point, tokens},
+    text::{offset, point, tokens, tokens_from},
 };
 
-fn format_line(line: &str, begin: usize, end: usize, depth: &mut usize, style: &Style) -> Line {
+fn format_line(
+    line: &str,
+    begin: usize,
+    end: usize,
+    depth: &mut usize,
+    in_block: &mut bool,
+    style: &Style,
+) -> Line {
     let mut level = *depth;
     let mut retained = *depth;
     let mut out = String::with_capacity(line.len());
-    let mut cursor = 0;
-    let mut prev = None;
-    for t in tokens(line) {
+    // 从上行延续的块注释保留原始缩进和空白。结束符之后恢复格式化。
+    let continued = *in_block;
+    let mut cursor = if continued {
+        if let Some(end) = line.find("*/") {
+            *in_block = false;
+            end + 2
+        } else {
+            line.len()
+        }
+    } else {
+        0
+    };
+    out.push_str(&line[..cursor]);
+    let mut prev = continued.then_some("*/");
+    for t in tokens_from(line, cursor) {
+        *in_block = t.open_block();
         if matches!(t.text, "}" | "]") {
             *depth = depth.saturating_sub(1);
             retained = retained.min(*depth);
@@ -65,7 +85,7 @@ fn format_line(line: &str, begin: usize, end: usize, depth: &mut usize, style: &
     }
     Line {
         text: out,
-        level: full.then_some(level),
+        level: (full && !continued).then_some(level),
         retained,
     }
 }
@@ -103,17 +123,26 @@ pub fn format(
     let style = Style::new(settings, &params["options"]);
     let suffix = lines[last].len() - right;
     let original = lines[first..=last].join("\n");
-    let rows = layout::layout(&original, left, suffix, &style);
+    let base: usize = lines[..first].iter().map(|line| line.len() + 1).sum();
     let mut depth = 0usize;
-    for line in &lines[..first] {
-        for t in tokens(line) {
-            match t.text {
-                "{" | "[" => depth += 1,
-                "}" | "]" => depth = depth.saturating_sub(1),
-                _ => {}
-            }
+    let mut in_block = false;
+    for t in tokens(&config[..base]) {
+        in_block = t.open_block();
+        match t.text {
+            "{" | "[" => depth += 1,
+            "}" | "]" => depth = depth.saturating_sub(1),
+            _ => {}
         }
     }
+    let skip = if in_block {
+        let Some(close) = original[..original.len() - suffix].find("*/") else {
+            return Ok(vec![]);
+        };
+        close + 2
+    } else {
+        0
+    };
+    let rows = layout::layout(&original, left, suffix, skip, &style);
     let mut selected = vec![];
     let mut blanks = 0;
     let mut iter = rows.split('\n').enumerate().peekable();
@@ -134,7 +163,8 @@ pub fn format(
             });
             break;
         }
-        if begin == 0 && end == line.len() && line.trim_matches([' ', '\t']).is_empty() {
+        if !in_block && begin == 0 && end == line.len() && line.trim_matches([' ', '\t']).is_empty()
+        {
             blanks += 1;
             if blanks > style.max_blanks {
                 continue;
@@ -142,7 +172,14 @@ pub fn format(
         } else {
             blanks = 0
         }
-        selected.push(format_line(line, begin, end, &mut depth, &style));
+        selected.push(format_line(
+            line,
+            begin,
+            end,
+            &mut depth,
+            &mut in_block,
+            &style,
+        ));
     }
     align::align(&mut selected, &style);
     let mut text = selected
@@ -172,9 +209,8 @@ pub fn format(
         ]
     } else {
         let after = format!("{}{text}", &original[..left]);
-        edits::compact(before, &after, first, left)?
+        edits::compact(before, &after, first, left, skip)?
     };
-    let base: usize = lines[..first].iter().map(|line| line.len() + 1).sum();
     edits::verify(
         &config,
         &edits,

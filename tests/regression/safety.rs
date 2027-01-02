@@ -99,6 +99,7 @@ fn verify_rejects_modified_values_spellings_and_ranges() {
         ("a=[1,2]", "a=[1 2]"),
         ("a={x=1,y=2}", "a={y=2,x=1}"),
         ("#x", "#y"),
+        ("/* #x */", "/* # x */"),
     ] {
         let edits = [edit(0, 0, before.chars().count(), after)];
         assert!(edits::verify(before, &edits, 0..before.len(), false, true).is_err());
@@ -208,7 +209,18 @@ fn randomized_format_preserves_semantics_and_selection() {
         seed ^= seed << 17;
         seed as usize % n
     };
-    let gaps = ["", " ", "\t", "\n", "\n\n ", "# ] ,\n", " #😀\n\t#x\n"];
+    let gaps = [
+        "",
+        " ",
+        "\t",
+        "\n",
+        "\n\n ",
+        "# ] ,\n",
+        " #😀\n\t#x\n",
+        "/**/",
+        "/* ] # , */",
+        "/* ' \n  {,= \n\n*/",
+    ];
     let values = [
         "-0.00",
         "+0",

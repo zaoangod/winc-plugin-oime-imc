@@ -1,5 +1,20 @@
 [
   {
+    "name": "close_block_comment_incrementally",
+    "messages": [
+      {"jsonrpc": "2.0", "method": "winc/documentOpened", "params": {"document": 1, "revision": 1, "path": "test.imc", "text": "a=1/*\r\nx=tr"}},
+      {"jsonrpc": "2.0", "id": 1, "method": "winc/completion", "params": {"document": 1, "revision": 1, "position": {"line": 2, "column": 5}}},
+      {"jsonrpc": "2.0", "method": "winc/documentChanged", "params": {"document": 1, "baseRevision": 1, "revision": 2, "changes": [{"start": {"line": 2, "column": 5}, "end": {"line": 2, "column": 5}, "text": "*/"}]}},
+      {"jsonrpc": "2.0", "id": 2, "method": "winc/format", "params": {"document": 1, "revision": 2}}
+    ],
+    "expected": [
+      {"jsonrpc": "2.0", "method": "winc/setDiagnostics", "params": {"files": [{"path": "test.imc", "revision": 1, "items": [{"start": {"line": 1, "column": 4}, "end": {"line": 1, "column": 6}, "severity": "error", "message": "块注释缺少结束符 */"}]}]}},
+      {"jsonrpc": "2.0", "id": 1, "result": {"items": []}},
+      {"jsonrpc": "2.0", "method": "winc/setDiagnostics", "params": {"files": [{"path": "test.imc", "revision": 2, "items": []}]}},
+      {"jsonrpc": "2.0", "id": 2, "result": {"edits": [{"start": {"line": 1, "column": 1}, "end": {"line": 2, "column": 7}, "text": "a = 1 /*\nx=tr*/"}]}}
+    ]
+  },
+  {
     "name": "mismatched_delimiter_blocks_format_until_corrected",
     "messages": [
       {"jsonrpc": "2.0", "method": "winc/initialize", "params": {"locale": "zh-CN"}},

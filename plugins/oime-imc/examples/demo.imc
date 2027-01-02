@@ -5,6 +5,8 @@ data_dir = 'C:\temp\new'
 message = "第一行\n第二行 \U0001F600"
 $scale = +0.750
 
+/* 服务配置
+   ports 按尝试顺序排列。 */
 server = {
     host  = "127.0.0.1",
     ports = [ 80, 443, ], # 同类型数组

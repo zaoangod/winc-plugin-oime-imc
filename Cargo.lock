@@ -4,11 +4,13 @@ version = 4
 
 [[package]]
 name = "oime-imc"
-version = "0.0.1"
+version = "0.0.1-alpha.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c1d74610cedd9da4ea30b2bb8f94e94a0196712ab54a606c83f8e5a7eb0bf086"
 
 [[package]]
 name = "winc-imc"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "oime-imc",
 ]

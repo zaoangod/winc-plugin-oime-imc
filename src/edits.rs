@@ -1,14 +1,14 @@
 //! 大文件只返回有改动的区域，遵守 Winc 的 1000 项编辑和 1 MiB 消息限制。
 use crate::{
     Json,
-    text::{Token, point, tokens},
+    text::{Token, point, tokens, tokens_from},
 };
 use std::{cmp::Reverse, collections::BinaryHeap};
 
 const MAX_EDITS: usize = 1000;
 
-fn anchors(input: &str, left: usize) -> impl Iterator<Item = Token<'_>> {
-    tokens(input)
+fn anchors(input: &str, left: usize, skip: usize) -> impl Iterator<Item = Token<'_>> {
+    tokens_from(input, skip)
         .filter(|t| t.text != ",")
         .flat_map(|mut token| {
             // # 和正文（即使为空）分别作为锚点，只调整中间的空白，无需回传整段注释。
@@ -33,11 +33,12 @@ pub fn compact(
     after: &str,
     first: usize,
     left: usize,
+    skip: usize,
 ) -> Result<Vec<Json>, &'static str> {
     // 非逗号标记作为锚点，按顺序比较相邻锚点间的空白和逗号。
-    let mut old = anchors(before, left);
-    let mut new = anchors(after, left);
-    let (mut a, mut b) = (left, left);
+    let mut old = anchors(before, left, skip);
+    let mut new = anchors(after, left, skip);
+    let (mut a, mut b) = (left.max(skip), left.max(skip));
     let mut start = None;
     let mut end = None;
     let mut cuts = BinaryHeap::new();

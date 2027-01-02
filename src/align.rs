@@ -115,11 +115,13 @@ fn fields(text: &str) -> Option<(Vec<usize>, bool)> {
     let mut comment = false;
     let mut field = true;
     for token in iter {
+        if token.is_comment() {
+            comment |= depth == 0;
+            continue;
+        }
         match token.text {
             _ if depth == 0 => {
-                if token.text.starts_with('#') {
-                    comment = true
-                } else if token.text != "," {
+                if token.text != "," {
                     return None;
                 }
             }

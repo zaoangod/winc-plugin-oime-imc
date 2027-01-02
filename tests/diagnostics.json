@@ -1,4 +1,9 @@
 [
+  {"name": "block_with_delimiters", "text": "a=[/* ] , */1/*#\n}*/,2] # /*", "locale": "zh", "expected": []},
+  {"name": "unterminated_block", "text": "a='中😀'/*\n# x", "locale": "zh", "expected": [{"start": {"line": 1, "column": 7}, "end": {"line": 1, "column": 9}, "severity": "error", "message": "块注释缺少结束符 */"}]},
+  {"name": "unterminated_block_en", "text": "/*/", "locale": "en", "expected": [{"start": {"line": 1, "column": 1}, "end": {"line": 1, "column": 3}, "severity": "error", "message": "unterminated block comment; expected `*/`"}]},
+  {"name": "block_after_equals", "text": "a=/*x*/1", "locale": "zh", "expected": [{"start": {"line": 1, "column": 3}, "end": {"line": 1, "column": 4}, "severity": "error", "message": "此处需要一个值"}]},
+  {"name": "adjacent_mismatched_value", "text": "a=[1,false/*x*/]", "locale": "zh", "expected": [{"start": {"line": 1, "column": 6}, "end": {"line": 1, "column": 11}, "severity": "error", "message": "数组元素类型必须一致，期望整数，实际为布尔值"}]},
   {"name": "errors", "text": "a.b=1", "locale": "zh", "expected": [{"start": {"line": 1, "column": 2}, "end": {"line": 1, "column": 3}, "severity": "error", "message": "键名不能含点号，请用 { } 定义嵌套对象"}]},
   {"name": "errors", "text": "a=1e3", "locale": "zh", "expected": [{"start": {"line": 1, "column": 3}, "end": {"line": 1, "column": 6}, "severity": "error", "message": "不支持科学计数法，请改用十进制整数或小数"}]},
   {"name": "errors", "text": "a=01", "locale": "zh", "expected": [{"start": {"line": 1, "column": 3}, "end": {"line": 1, "column": 5}, "severity": "error", "message": "整数部分不能有前导零，如需保留请加引号"}]},

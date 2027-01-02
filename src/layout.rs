@@ -1,7 +1,7 @@
 //! 仅在选区内配对成功后才提交容器的换行和尾逗号。
 use crate::{
     style::{Comma, Container, Style},
-    text::{Token, tokens},
+    text::{Token, tokens_from},
 };
 
 struct Change(usize, usize, &'static str);
@@ -54,10 +54,12 @@ impl Frame {
         {
             let (mut a, mut b) = (c.start, c.end);
             if separate
+                && let Some((_, indent)) = text[start..a].rsplit_once('\n')
+                && indent.trim_matches([' ', '\t']).is_empty()
                 && let Some((tail, _)) = text[b..end].split_once('\n')
                 && tail.trim_matches([' ', '\t']).is_empty()
             {
-                a = start + text[start..a].rfind('\n').unwrap() + 1;
+                a -= indent.len();
                 b += tail.len() + 1;
             }
             self.changes.push(Change(a, b, ""));
@@ -68,16 +70,16 @@ impl Frame {
     }
 }
 
-pub fn layout(text: &str, left: usize, suffix: usize, style: &Style) -> String {
+pub fn layout(text: &str, left: usize, suffix: usize, skip: usize, style: &Style) -> String {
     let mut stack: Vec<Frame> = vec![];
     let mut changes = vec![];
     let mut previous_end = 0;
     let mut comma = None;
-    for token in tokens(text) {
+    for token in tokens_from(text, skip) {
         if token.end > text.len() - suffix {
             break;
         }
-        if token.start < left || token.text.starts_with('#') {
+        if token.start < left || token.is_comment() {
             continue;
         }
         if token.text == "," {

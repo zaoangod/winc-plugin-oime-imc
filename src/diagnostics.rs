@@ -68,6 +68,7 @@ fn chinese(kind: &ErrorKind) -> String {
         NestingTooDeep => format!("对象和数组最多嵌套 {MAX_DEPTH} 层"),
         InputTooLarge { limit, .. } => format!("文档超过 {limit} 字节"),
         MissingClosingQuote => "字符串缺少结束引号".into(),
+        MissingClosingBlockComment => "块注释缺少结束符 */".into(),
         IncompleteEscape => "反斜杠后缺少转义字符".into(),
         InvalidEscape(c) if c.is_control() || c.is_whitespace() => {
             format!("反斜杠后不能直接使用 U+{:04X}", *c as u32)
@@ -97,7 +98,7 @@ pub fn validate(text: &str, zh: bool) -> Option<Json> {
     let at_error = || line.char_indices().nth(col).map_or("", |(i, _)| &line[i..]);
     let width = match &error.kind {
         ErrorKind::DuplicateKey(word) | ErrorKind::InvalidBareValue(word) => word.chars().count(),
-        ErrorKind::InvalidEscape(_) => 2,
+        ErrorKind::InvalidEscape(_) | ErrorKind::MissingClosingBlockComment => 2,
         ErrorKind::InvalidUnicodeEscape => {
             // 标出整个转义，截断时保留后面的引号或下一段转义。
             let escape = at_error();

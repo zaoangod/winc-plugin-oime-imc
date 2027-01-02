@@ -80,9 +80,8 @@ fn diagnostic_cases() {
 #[test]
 fn completion_cases() {
     for c in json(include_str!("../completion.json")).array() {
-        let lines: Vec<_> = c["text"].text().unwrap().split('\n').collect();
         assert_eq!(
-            text::complete(&lines, &c["position"]).unwrap(),
+            text::complete(c["text"].text().unwrap(), &c["position"]).unwrap(),
             c["expected"].array(),
             "{:?}",
             c["text"]
@@ -203,7 +202,7 @@ fn large_comment_spacing() {
 #[test]
 fn compact_rejects_comment_content_changes() {
     for changed in ["# 注释内容", "#\n注释  内容", "# 注释  内容!"] {
-        assert!(edits::compact("#注释  内容", changed, 0, 0).is_err());
+        assert!(edits::compact("#注释  内容", changed, 0, 0, 0).is_err());
     }
 }
 
@@ -216,6 +215,19 @@ fn large_comment_selection() {
     assert_eq!(
         formatted(&input, &params, &settings),
         format!("#   开头\n# {body}\n#   末尾")
+    );
+}
+
+#[test]
+fn large_selection_starting_inside_block_comment() {
+    let body = "中 # [ { , '".repeat(1000);
+    let input = format!("a=[/*\n{body}\n*/true,false]");
+    let params = obj! {"range":obj!{"start":point(1,1),"end":point(2,13)}};
+    let edits = format::format(&input, false, &params, &Json::Null).unwrap();
+    assert!(Json::Array(edits.clone()).encode().len() < 512);
+    assert_eq!(
+        apply(&input, &edits),
+        format!("a=[/*\n{body}\n*/ true, false ]")
     );
 }
 
